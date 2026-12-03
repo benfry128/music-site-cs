@@ -13,12 +13,13 @@ public class AlbumService
         _dbContextFactory = dbContextFactory;
     }
 
-    public void AddAlbum(Album album)
+    public int AddAlbum(Album album)
     {
         using (var context = _dbContextFactory.CreateDbContext())
         {
             context.Albums.Add(album);
             context.SaveChanges();
+            return album.Id;
         }
     }
 
@@ -28,6 +29,16 @@ public class AlbumService
         {
             var albums = context.Albums.ToList();
             return albums;
+        }
+    }
+    
+    public int AddAlbumNote(AlbumNote note)
+    {
+        using (var context = _dbContextFactory.CreateDbContext())
+        {
+            context.AlbumNotes.Add(note);
+            context.SaveChanges();
+            return note.Id;
         }
     }
 }
