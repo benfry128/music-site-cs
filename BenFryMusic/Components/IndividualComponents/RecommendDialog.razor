@@ -1,17 +1,37 @@
 ﻿@using BenFryMusic.Services
 @using SpotifyAPI.Web
+@using BenFryMusic.Entities
 @inject SpotifyService SpotifyService
+@inject AlbumService AlbumService
 
 <MudDialog>
     <DialogContent>
         <MudAutocomplete @bind-Value="_album"
                          SearchFunc="Search"
-                         ToStringFunc="@(e=> e==null?null : $"{e.Name}")"
+                         ToStringFunc="AlbumToString"
                          ResetValueOnEmptyText="true"
+                         Variant="Variant.Outlined"
+                         Dense="true"
+                         Label="Search for an album"
+                         Strict="false"
+        />
+        <MudTextField @bind-Value="_name" 
+                      Label="Name or Instagram handle" 
+                      Variant="Variant.Outlined"
+                      MaxLength="44"
+        />
+        <MudTextField @bind-Value="_notes"
+                      Label="Notes"
+                      Variant="Variant.Outlined"
+                      MaxLength="499"
+                      HelperText="What do you like about this album? Anything else I should know?"
         />
     </DialogContent>
     <DialogActions>
-        <MudButton OnClick="@Submit">Cancel</MudButton>
+        <MudButton OnClick="@Submit" Variant="Variant.Outlined" Color="Color.Primary">
+            Submit
+        </MudButton>
+        <MudButton OnClick="@Cancel" Color="Color.Primary">Cancel</MudButton>
     </DialogActions>
 </MudDialog>
 
@@ -20,17 +40,49 @@
     private IMudDialogInstance? MudDialog { get; set; }
 
     private SimpleAlbum _album;
+    private string _name;
+    private string _notes;
 
     private void Submit()
     {
+        var album = new Album
+        {
+            Title = _album.Name,
+            Artist = _album.Artists[0].Name,
+            ImageUrl = _album.Images[0].Url,
+            DateReleased = DateOnly.Parse(_album.ReleaseDate + (_album.ReleaseDatePrecision != "day" ? "-01" : "") + (_album.ReleaseDatePrecision == "year" ? "-01" : "")),
+            Rating = null,
+            DateListened = null,
+            FavoriteSong = null,
+            Ranking = null,
+            SpotifyId = _album.Id,
+            QueuePosition = null,
+            Url = _album.ExternalUrls["spotify"]
+        };
+        var albumId = AlbumService.AddAlbum(album);
+        var note = new AlbumNote
+        {
+            AlbumId = albumId,
+            Notes = _notes,
+            Source = _name
+        };
+        AlbumService.AddAlbumNote(note);
         MudDialog?.Close(DialogResult.Ok(true));
+    }
+    
+    private void Cancel()
+    {
+        MudDialog?.Close(DialogResult.Ok(true));
+    }
+
+    private static string? AlbumToString(SimpleAlbum? album)
+    {
+        return album == null ? null : $"{album.Name} - {album.Artists[0].Name} - {album.ReleaseDate[..4]}";
     }
     
     private async Task<IEnumerable<SimpleAlbum>>Search(string? searchString, CancellationToken token)
     {
         if (string.IsNullOrEmpty(searchString)) return [];
-        
-        var albums = await SpotifyService.SearchAlbum(searchString);
-        return albums;
+        return await SpotifyService.SearchAlbum(searchString);
     }
 }
