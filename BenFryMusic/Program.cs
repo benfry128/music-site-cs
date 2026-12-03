@@ -16,6 +16,10 @@ builder.Services.AddDbContextFactory<MyDbContext>(options =>
     options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString)));
 builder.Services.AddTransient<AlbumService>();
 
+var spotifyClientId = builder.Environment.IsDevelopment() ? builder.Configuration["SPOTIFY_CLIENT_ID"] : "";
+var spotifyClientSecret = builder.Environment.IsDevelopment() ? builder.Configuration["SPOTIFY_CLIENT_SECRET"] : "";
+builder.Services.AddSingleton(new SpotifyService(spotifyClientId!, spotifyClientSecret!));
+
 builder.Services.AddHealthChecks();
 
 var app = builder.Build();
