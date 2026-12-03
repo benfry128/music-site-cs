@@ -1,9 +1,14 @@
-﻿<MudDialog>
-    <TitleContent>
-        <MudText Typo="Typo.h6">Recommend an Album</MudText>
-    </TitleContent>
+﻿@using BenFryMusic.Services
+@using SpotifyAPI.Web
+@inject SpotifyService SpotifyService
+
+<MudDialog>
     <DialogContent>
-        Dialog Content
+        <MudAutocomplete @bind-Value="_album"
+                         SearchFunc="Search"
+                         ToStringFunc="@(e=> e==null?null : $"{e.Name}")"
+                         ResetValueOnEmptyText="true"
+        />
     </DialogContent>
     <DialogActions>
         <MudButton OnClick="@Submit">Cancel</MudButton>
@@ -14,6 +19,18 @@
     [CascadingParameter]
     private IMudDialogInstance? MudDialog { get; set; }
 
-    private void Submit() => MudDialog?.Close(DialogResult.Ok(true));
+    private SimpleAlbum _album;
 
+    private void Submit()
+    {
+        MudDialog?.Close(DialogResult.Ok(true));
+    }
+    
+    private async Task<IEnumerable<SimpleAlbum>>Search(string? searchString, CancellationToken token)
+    {
+        if (string.IsNullOrEmpty(searchString)) return [];
+        
+        var albums = await SpotifyService.SearchAlbum(searchString);
+        return albums;
+    }
 }
