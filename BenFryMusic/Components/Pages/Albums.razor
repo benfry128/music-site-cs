@@ -12,9 +12,14 @@
 
     private Task OpenDialogAsync()
     {
-        var options = new DialogOptions { CloseOnEscapeKey = true };
+        var options = new DialogOptions
+        {
+            MaxWidth = MaxWidth.Medium,
+            FullWidth = true,
+            CloseOnEscapeKey = true
+        };
         
-        return DialogService.ShowAsync<RecommendDialog>("amorg", options);
+        return DialogService.ShowAsync<RecommendDialog>("Recommend an album", options);
     }
 
 }
