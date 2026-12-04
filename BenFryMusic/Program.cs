@@ -1,8 +1,13 @@
 using BenFryMusic.Components;
 using BenFryMusic.Context;
 using BenFryMusic.Services;
+using BenFryMusic.Entities;
 using Microsoft.EntityFrameworkCore;
 using MudBlazor.Services;
+using Amazon;
+using Amazon.SecretsManager;
+using Amazon.SecretsManager.Model;
+using System.Text.Json;
 
 var builder = WebApplication.CreateBuilder(args);
 var connectionString = builder.Configuration.GetConnectionString("Default")
@@ -16,8 +21,13 @@ builder.Services.AddDbContextFactory<MyDbContext>(options =>
     options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString)));
 builder.Services.AddTransient<AlbumService>();
 
-var spotifyClientId = builder.Environment.IsDevelopment() ? builder.Configuration["SPOTIFY_CLIENT_ID"] : "";
-var spotifyClientSecret = builder.Environment.IsDevelopment() ? builder.Configuration["SPOTIFY_CLIENT_SECRET"] : "";
+IAmazonSecretsManager client = new AmazonSecretsManagerClient(RegionEndpoint.GetBySystemName("us-east-1"));
+var request = new GetSecretValueRequest { SecretId = "benfrymusic/prod/spotify" };
+var response = await client.GetSecretValueAsync(request);
+var j = JsonSerializer.Deserialize<SpotifyCredentials>(response.SecretString);
+var spotifyClientId = j?.SpotifyClientId;
+var spotifyClientSecret = j?.SpotifyClientSecret;
+
 builder.Services.AddSingleton(new SpotifyService(spotifyClientId!, spotifyClientSecret!));
 
 builder.Services.AddHealthChecks();
