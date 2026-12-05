@@ -21,12 +21,8 @@ builder.Services.AddDbContextFactory<MyDbContext>(options =>
     options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString)));
 builder.Services.AddTransient<AlbumService>();
 
-IAmazonSecretsManager client = new AmazonSecretsManagerClient(RegionEndpoint.GetBySystemName("us-east-1"));
-var request = new GetSecretValueRequest { SecretId = "benfrymusic/prod/spotify" };
-var response = await client.GetSecretValueAsync(request);
-var j = JsonSerializer.Deserialize<SpotifyCredentials>(response.SecretString);
-var spotifyClientId = j?.SpotifyClientId;
-var spotifyClientSecret = j?.SpotifyClientSecret;
+var spotifyClientId = builder.Environment.IsDevelopment() ? builder.Configuration["SPOTIFY_CLIENT_ID"] : Environment.GetEnvironmentVariable("SPOTIFY_CLIENT_ID");
+var spotifyClientSecret = builder.Environment.IsDevelopment() ? builder.Configuration["SPOTIFY_CLIENT_SECRET"] : Environment.GetEnvironmentVariable("SPOTIFY_CLIENT_SECRET");
 
 builder.Services.AddSingleton(new SpotifyService(spotifyClientId!, spotifyClientSecret!));
 
