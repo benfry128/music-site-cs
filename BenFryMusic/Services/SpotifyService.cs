@@ -24,8 +24,7 @@ public class SpotifyService
         await foreach (var item in _sp.Paginate(response.Albums, (s) => s.Albums))
         {
             results.Add(item);
-
-            if (results.Count == 15) break;
+            if ( results.Count == 10) break;
         }
         
         return results;
