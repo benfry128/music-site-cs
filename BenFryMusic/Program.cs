@@ -1,13 +1,8 @@
 using BenFryMusic.Components;
 using BenFryMusic.Context;
 using BenFryMusic.Services;
-using BenFryMusic.Entities;
 using Microsoft.EntityFrameworkCore;
 using MudBlazor.Services;
-using Amazon;
-using Amazon.SecretsManager;
-using Amazon.SecretsManager.Model;
-using System.Text.Json;
 
 var builder = WebApplication.CreateBuilder(args);
 var connectionString = builder.Configuration.GetConnectionString("Default")
