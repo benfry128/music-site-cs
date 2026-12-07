@@ -97,6 +97,7 @@
             _dbAlbum!.DateListened = DateOnly.FromDateTime(_dateReviewed!.Value);
             AlbumService.UpdateAlbum(_dbAlbum!);
         }
+        MudDialog?.Close(DialogResult.Ok(true));
     }
     
     private void Cancel() { MudDialog?.Close(DialogResult.Cancel()); }
