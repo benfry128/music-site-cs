@@ -126,6 +126,9 @@ else
             { x => x.Albums, _albums }
         };
         
-        await DialogService.ShowAsync<ReviewDialog>("Review an album", parameters, options);
+        var dialog = await DialogService.ShowAsync<ReviewDialog>("Review an album", parameters, options);
+        var result = await dialog.Result;
+
+        if (!result!.Canceled) { _albums = AlbumService.GetAllAlbums(); }
     }
 }
