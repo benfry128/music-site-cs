@@ -6,9 +6,10 @@
 <MudDialog>
     <DialogContent>
         <SpotifyAutocomplete Album="_album"
-                             OnChange="OnChange"
+                             OnChange="@OnChange"
                              HelperText="@_helperText"
-            />
+                             Label="Search for an album"
+                             Required="true"/>
         <MudTextField @bind-Value="_name"
                       Label="Name or Instagram handle"
                       Variant="Variant.Outlined"

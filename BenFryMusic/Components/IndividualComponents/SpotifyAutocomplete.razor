@@ -9,21 +9,23 @@
                  ResetValueOnEmptyText="true"
                  Variant="Variant.Outlined"
                  Dense="true"
-                 Label="Search for an album"
+                 Label="@Label"
                  Strict="false"
                  HelperText="@HelperText"
                  T="SimpleAlbum"
-                 Required="true"/>
+                 Required="Required"
+                 Clearable="true"/>
 
 @code {
-    [Parameter]
-    public required SimpleAlbum? Album {get; set;}
+    [Parameter] public required bool Required { get; set; }
     
-    [Parameter]
-    public required EventCallback<SimpleAlbum?> OnChange {get; set;}
+    [Parameter] public required string Label { get; set; }
     
-    [Parameter]
-    public required string HelperText { get; set; }
+    [Parameter] public required SimpleAlbum? Album {get; set;}
+    
+    [Parameter] public required EventCallback<SimpleAlbum?> OnChange {get; set;}
+
+    [Parameter] public required string HelperText { get; set; } = "";
     
     private async Task<IEnumerable<SimpleAlbum>>SearchSpotify(string? searchString, CancellationToken token)
     {
