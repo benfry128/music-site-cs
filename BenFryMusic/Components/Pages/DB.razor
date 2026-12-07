@@ -23,6 +23,10 @@ else
         FilterMode="DataGridFilterMode.Simple"
         ShowColumnOptions="false"
         QuickFilter="@QuickFilter"
+        ReadOnly="@(_password != Environment.GetEnvironmentVariable("ADMIN_PW"))"
+        EditMode="DataGridEditMode.Cell"
+        CommittedItemChanged="@ProcessGridChanges"
+        T="Album"
     >
         <ToolBarContent>
             <MudSpacer/><MudSpacer/>
@@ -38,13 +42,22 @@ else
             <col style="width: 5%;"/>
         </ColGroup>
         <Columns>
-            <PropertyColumn Property="x => x.Title" Filterable="false" CellStyle="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 0px;"/>
-            <PropertyColumn Property="x => x.Artist" Filterable="false" CellStyle="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 0px;"/>
-            <PropertyColumn Property="x => x.DateReleased" Title="Released"/>
-            <PropertyColumn Property="x => x.Rating" Comparer="@(new CompareNull { ThisDataGrid = MyDataGrid })" Sortable="false"/>
+            <PropertyColumn Property="x => x.Title" Editable="false" Filterable="false" CellStyle="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 0px;"/>
+            <PropertyColumn Property="x => x.Artist" Editable="false" Filterable="false" CellStyle="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 0px;"/>
+            <PropertyColumn Property="x => x.DateReleased" Editable="false" Title="Released"/>
+            <PropertyColumn Property="x => x.Rating" Comparer="@(new CompareNull { ThisDataGrid = MyDataGrid })" Sortable="false">
+                <EditTemplate>
+                    <MudSelect Value="context.Item.Rating" Dense="true" ValueChanged="@((int? r) => { context.Item.Rating = r; ProcessGridChanges(context.Item); })">
+                        <MudSelectItem Value="@((int?) null)">None</MudSelectItem>
+                        <MudSelectItem Value="@((int?) 0)">0</MudSelectItem>
+                        <MudSelectItem Value="@((int?) 1)">1</MudSelectItem>
+                        <MudSelectItem Value="@((int?) 2)">2</MudSelectItem>
+                    </MudSelect>
+                </EditTemplate>
+            </PropertyColumn>
             <PropertyColumn Property="x => x.DateListened" Title="Listened" Comparer="@(new CompareNull { ThisDataGrid = MyDataGrid })"/>
             <PropertyColumn Property="x => x.FavoriteSong" Filterable="false" Title="Top Song" Comparer="@(new CompareNull { ThisDataGrid = MyDataGrid })" CellStyle="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 0px;"/>
-            <PropertyColumn Property="x => x.Ranking" Comparer="@(new CompareNull { ThisDataGrid = MyDataGrid })"/>
+            <PropertyColumn Property="x => x.Ranking" Editable="false" Comparer="@(new CompareNull { ThisDataGrid = MyDataGrid })"/>
         </Columns>
         <PagerContent>
             <MudDataGridPager T="Album"></MudDataGridPager>
@@ -130,5 +143,12 @@ else
         var result = await dialog.Result;
 
         if (!result!.Canceled) { _albums = AlbumService.GetAllAlbums(); }
+    }
+
+    private Task<DataGridEditFormAction> ProcessGridChanges(Album album)
+    {
+        Console.WriteLine(album.Rating);
+        AlbumService.UpdateAlbum(album);
+        return Task.FromResult(DataGridEditFormAction.Close);
     }
 }
