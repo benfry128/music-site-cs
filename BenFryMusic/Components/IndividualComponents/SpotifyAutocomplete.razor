@@ -1,0 +1,38 @@
+﻿@using BenFryMusic.Services
+@using SpotifyAPI.Web
+@inject SpotifyService SpotifyService
+
+<MudAutocomplete Value="Album"
+                 ValueChanged="OnChange"
+                 SearchFunc="SearchSpotify"
+                 ToStringFunc="AlbumToString"
+                 ResetValueOnEmptyText="true"
+                 Variant="Variant.Outlined"
+                 Dense="true"
+                 Label="Search for an album"
+                 Strict="false"
+                 HelperText="@HelperText"
+                 T="SimpleAlbum"
+                 Required="true"/>
+
+@code {
+    [Parameter]
+    public required SimpleAlbum? Album {get; set;}
+    
+    [Parameter]
+    public required EventCallback<SimpleAlbum?> OnChange {get; set;}
+    
+    [Parameter]
+    public required string HelperText { get; set; }
+    
+    private async Task<IEnumerable<SimpleAlbum>>SearchSpotify(string? searchString, CancellationToken token)
+    {
+        if (string.IsNullOrEmpty(searchString)) return [];
+        return await SpotifyService.SearchAlbum(searchString);
+    }
+    
+    private static string? AlbumToString(SimpleAlbum? album)
+    {
+        return album == null ? null : $"{album.Name} - {album.Artists[0].Name} - {album.ReleaseDate[..4]}";
+    }
+}

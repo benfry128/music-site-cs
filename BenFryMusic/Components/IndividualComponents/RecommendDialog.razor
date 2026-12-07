@@ -1,23 +1,14 @@
 ﻿@using BenFryMusic.Services
 @using SpotifyAPI.Web
 @using BenFryMusic.Entities
-@inject SpotifyService SpotifyService
 @inject AlbumService AlbumService
 
 <MudDialog>
     <DialogContent>
-        <MudAutocomplete Value="_album"
-                         ValueChanged="OnChange"
-                         SearchFunc="Search"
-                         ToStringFunc="AlbumToString"
-                         ResetValueOnEmptyText="true"
-                         Variant="Variant.Outlined"
-                         Dense="true"
-                         Label="Search for an album"
-                         Strict="false"
-                         HelperText="@_helperText"
-                         T="SimpleAlbum"
-                         Required="true"/>
+        <SpotifyAutocomplete Album="_album"
+                             OnChange="OnChange"
+                             HelperText="@_helperText"
+            />
         <MudTextField @bind-Value="_name"
                       Label="Name or Instagram handle"
                       Variant="Variant.Outlined"
@@ -124,17 +115,6 @@
     }
     
     private void Cancel() { MudDialog?.Close(DialogResult.Cancel()); }
-
-    private static string? AlbumToString(SimpleAlbum? album)
-    {
-        return album == null ? null : $"{album.Name} - {album.Artists[0].Name} - {album.ReleaseDate[..4]}";
-    }
-    
-    private async Task<IEnumerable<SimpleAlbum>>Search(string? searchString, CancellationToken token)
-    {
-        if (string.IsNullOrEmpty(searchString)) return [];
-        return await SpotifyService.SearchAlbum(searchString);
-    }
 
     private bool SubmitDisabled() { return _album == null || _name == ""; }
 }
