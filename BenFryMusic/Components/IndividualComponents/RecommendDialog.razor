@@ -16,11 +16,13 @@
                          Label="Search for an album"
                          Strict="false"
                          HelperText="@_helperText"
-                         T="SimpleAlbum"/>
+                         T="SimpleAlbum"
+                         Required="true"/>
         <MudTextField @bind-Value="_name"
                       Label="Name or Instagram handle"
                       Variant="Variant.Outlined"
-                      MaxLength="44"/>
+                      MaxLength="44"
+                      Required="true"/>
         <MudTextField @bind-Value="_notes"
                       Label="Notes"
                       Variant="Variant.Outlined"
@@ -46,9 +48,9 @@
     public required List<Album> Albums { get; set; }
 
     private SimpleAlbum? _album;
-    private string _name;
-    private string _notes;
-    private string _helperText;
+    private string _name = "";
+    private string _notes = "";
+    private string _helperText = "";
     
     private void OnChange(SimpleAlbum? album)
     {
@@ -121,10 +123,7 @@
         MudDialog?.Close(DialogResult.Ok(true));
     }
     
-    private void Cancel()
-    {
-        MudDialog?.Close(DialogResult.Ok(true));
-    }
+    private void Cancel() { MudDialog?.Close(DialogResult.Cancel()); }
 
     private static string? AlbumToString(SimpleAlbum? album)
     {
@@ -137,8 +136,5 @@
         return await SpotifyService.SearchAlbum(searchString);
     }
 
-    private bool SubmitDisabled()
-    {
-        return false;
-    }
+    private bool SubmitDisabled() { return _album == null || _name == ""; }
 }

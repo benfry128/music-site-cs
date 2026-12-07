@@ -17,7 +17,7 @@
 @code {
     private List<Album> _dbAlbums = [];
 
-    private Task OpenDialogAsync()
+    private async Task OpenDialogAsync()
     {
         var options = new DialogOptions
         {
@@ -30,7 +30,10 @@
             { x => x.Albums, _dbAlbums }
         };
         
-        return DialogService.ShowAsync<RecommendDialog>("Recommend an album", parameters, options);
+        var dialog = await DialogService.ShowAsync<RecommendDialog>("Recommend an album", parameters, options);
+        var result = await dialog.Result;
+
+        if (!result.Canceled) { _dbAlbums = AlbumService.GetAllAlbums(); }
     }
 
     protected override async Task OnInitializedAsync()
