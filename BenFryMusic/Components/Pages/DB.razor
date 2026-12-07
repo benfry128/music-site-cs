@@ -62,7 +62,8 @@ else
     {
         <MudTextField @bind-Value="_password"
                       Label="Admin Password"
-                      Variant="Variant.Outlined"/>
+                      Variant="Variant.Outlined"
+                      InputType="InputType.Password"/>
     }
 }
 
@@ -116,7 +117,7 @@ else
     {
         var options = new DialogOptions
         {
-            MaxWidth = MaxWidth.ExtraSmall,
+            MaxWidth = MaxWidth.Small,
             FullWidth = true,
             CloseOnEscapeKey = true
         };
@@ -125,6 +126,6 @@ else
             { x => x.Albums, _albums }
         };
         
-        await DialogService.ShowAsync<ReviewDialog>("Recommend an album", parameters, options);
+        await DialogService.ShowAsync<ReviewDialog>("Review an album", parameters, options);
     }
 }
