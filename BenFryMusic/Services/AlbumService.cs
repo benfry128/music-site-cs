@@ -41,4 +41,13 @@ public class AlbumService
             return note.Id;
         }
     }
+    
+    public void UpdateAlbum(Album album)
+    {
+        using (var context = _dbContextFactory.CreateDbContext())
+        {
+            context.Albums.Update(album);
+            context.SaveChanges();
+        }
+    }
 }
