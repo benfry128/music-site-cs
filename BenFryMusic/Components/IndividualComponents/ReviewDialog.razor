@@ -35,11 +35,13 @@
             <MudItem xs="6">
                 <MudDatePicker @bind-Date="_dateReviewed"
                                Variant="Variant.Outlined"
-                               Class="mt-2"/>
+                               Class="mt-2"
+                               Label="Date Listened"/>
             </MudItem>
             <MudItem xs="12">
                 <MudTextField @bind-Value="_topSong"
-                              Variant="Variant.Outlined"/>
+                              Variant="Variant.Outlined"
+                              Label="Favorite Song"/>
             </MudItem>
         </MudGrid>
     </DialogContent>
