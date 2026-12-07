@@ -50,15 +50,25 @@ else
     </MudDataGrid>
 }
 
-@* <MudButton Variant="Variant.Outlined" Color="Color.Primary"> *@
-@*     Review an Album *@
-@* </MudButton> *@
+@if (_password == Environment.GetEnvironmentVariable("ADMIN_PW"))
+{
+    <MudButton Variant="Variant.Outlined" Color="Color.Primary">
+        Review an Album
+    </MudButton>
+}
+else
+{
+    <MudTextField @bind-Value="_password"
+                  Label="Admin Password"
+                  Variant="Variant.Outlined"/>
+}
 
 @code {
     private MudDataGrid<Album> MyDataGrid;
 
     private List<Album> _albums = [];
     private string _searchString = "";
+    private string _password = "";
 
     private Func<Album, bool> QuickFilter => x =>
         string.IsNullOrWhiteSpace(_searchString) ||
