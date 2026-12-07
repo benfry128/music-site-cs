@@ -2,6 +2,7 @@ using BenFryMusic.Components;
 using BenFryMusic.Context;
 using BenFryMusic.Services;
 using Microsoft.EntityFrameworkCore;
+using MudBlazor;
 using MudBlazor.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -11,7 +12,11 @@ var connectionString = builder.Configuration.GetConnectionString("Default")
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
-builder.Services.AddMudServices();
+builder.Services.AddMudServices(config =>
+{
+    config.SnackbarConfiguration.PositionClass = Defaults.Classes.Position.BottomLeft;
+    config.SnackbarConfiguration.SnackbarVariant = Variant.Outlined;
+});
 builder.Services.AddDbContextFactory<MyDbContext>(options => 
     options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString)));
 builder.Services.AddTransient<AlbumService>();

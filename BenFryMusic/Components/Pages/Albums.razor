@@ -4,6 +4,7 @@
 @using BenFryMusic.Services
 @inject IDialogService DialogService
 @inject AlbumService AlbumService
+@inject ISnackbar Snackbar
 
 <MudText Typo="Typo.h3">Albums</MudText>
 <MudText Typo="Typo.body1">Sorry, this page is currently under construction. Come back soon!</MudText>
@@ -33,7 +34,11 @@
         var dialog = await DialogService.ShowAsync<RecommendDialog>("Recommend an album", parameters, options);
         var result = await dialog.Result;
 
-        if (!result.Canceled) { _dbAlbums = AlbumService.GetAllAlbums(); }
+        if (!result.Canceled)
+        {
+            Snackbar.Add("Thanks for the recommendation!", Severity.Success);
+            _dbAlbums = AlbumService.GetAllAlbums();
+        }
     }
 
     protected override async Task OnInitializedAsync()
