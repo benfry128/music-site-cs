@@ -1,7 +1,9 @@
 ﻿@page "/db"
+@using BenFryMusic.Components.IndividualComponents
 @using BenFryMusic.Entities
 @using BenFryMusic.Services
 @inject AlbumService AlbumService
+@inject IDialogService DialogService
 
 <MudText Typo="Typo.h3">Albums Database</MudText>
 <MudText Typo="Typo.body1">This is the full database of albums I've reviewed or may review in the future. Take a look! </MudText>
@@ -48,19 +50,20 @@ else
             <MudDataGridPager T="Album"></MudDataGridPager>
         </PagerContent>
     </MudDataGrid>
-}
-
-@if (_password == Environment.GetEnvironmentVariable("ADMIN_PW"))
-{
-    <MudButton Variant="Variant.Outlined" Color="Color.Primary">
-        Review an Album
-    </MudButton>
-}
-else
-{
-    <MudTextField @bind-Value="_password"
-                  Label="Admin Password"
-                  Variant="Variant.Outlined"/>
+    @if (_password == Environment.GetEnvironmentVariable("ADMIN_PW"))
+    {
+        <MudButton Variant="Variant.Outlined" 
+                   Color="Color.Primary"
+                   OnClick="@OpenDialogAsync">
+            Review an Album
+        </MudButton>
+    }
+    else
+    {
+        <MudTextField @bind-Value="_password"
+                      Label="Admin Password"
+                      Variant="Variant.Outlined"/>
+    }
 }
 
 @code {
@@ -107,5 +110,21 @@ else
             }
             return string.Compare(x.ToString(), y.ToString(), StringComparison.Ordinal);
         }
+    }
+    
+    private async Task OpenDialogAsync()
+    {
+        var options = new DialogOptions
+        {
+            MaxWidth = MaxWidth.ExtraSmall,
+            FullWidth = true,
+            CloseOnEscapeKey = true
+        };
+        var parameters = new DialogParameters<ReviewDialog>
+        { 
+            { x => x.Albums, _albums }
+        };
+        
+        await DialogService.ShowAsync<ReviewDialog>("Recommend an album", parameters, options);
     }
 }
