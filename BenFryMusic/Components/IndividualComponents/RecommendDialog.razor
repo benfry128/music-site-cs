@@ -16,22 +16,22 @@
                          Label="Search for an album"
                          Strict="false"
                          HelperText="@_helperText"
-                         T="SimpleAlbum"
-        />
-        <MudTextField @bind-Value="_name" 
-                      Label="Name or Instagram handle" 
+                         T="SimpleAlbum"/>
+        <MudTextField @bind-Value="_name"
+                      Label="Name or Instagram handle"
                       Variant="Variant.Outlined"
-                      MaxLength="44"
-        />
+                      MaxLength="44"/>
         <MudTextField @bind-Value="_notes"
                       Label="Notes"
                       Variant="Variant.Outlined"
                       MaxLength="499"
-                      HelperText="What do you like about this album? Anything else I should know?"
-        />
+                      HelperText="What do you like about this album? Anything else I should know?"/>
     </DialogContent>
     <DialogActions>
-        <MudButton OnClick="@Submit" Variant="Variant.Outlined" Color="Color.Primary">
+        <MudButton OnClick="@Submit" 
+                   Variant="Variant.Outlined" 
+                   Color="Color.Primary"
+                   Disabled="@SubmitDisabled()">
             Submit
         </MudButton>
         <MudButton OnClick="@Cancel" Color="Color.Primary">Cancel</MudButton>
@@ -41,19 +41,21 @@
 @code {
     [CascadingParameter]
     private IMudDialogInstance? MudDialog { get; set; }
+    
+    [Parameter]
+    public required List<Album> Albums { get; set; }
 
-    private SimpleAlbum _album;
+    private SimpleAlbum? _album;
     private string _name;
     private string _notes;
     private string _helperText;
-    private List<Album> _dbAlbums = [];
-
+    
     private void OnChange(SimpleAlbum? album)
     {
         if (album == null) return;
         _album = album;
         _helperText = "";
-        var dbAlbum = _dbAlbums.Find((a) => a.SpotifyId == _album.Id);
+        var dbAlbum = Albums.Find((a) => a.SpotifyId == _album.Id);
         if (dbAlbum?.Rating == null) return;
         if (dbAlbum.DateListened < new DateOnly(2021, 5, 1))
         {
@@ -86,7 +88,7 @@
     private void Submit()
     {
         int albumId;
-        var dbAlbum = _dbAlbums.Find((a) => a.SpotifyId == _album.Id);
+        var dbAlbum = Albums.Find((a) => a.SpotifyId == _album.Id);
         if (dbAlbum == null)
         {
             var album = new Album
@@ -134,11 +136,9 @@
         if (string.IsNullOrEmpty(searchString)) return [];
         return await SpotifyService.SearchAlbum(searchString);
     }
-    
-    protected override async Task OnInitializedAsync()
+
+    private bool SubmitDisabled()
     {
-        await Task.Delay(1);
-        _dbAlbums = AlbumService.GetAllAlbums();
-        OnChange(_album);
+        return false;
     }
 }

@@ -1,14 +1,21 @@
 ﻿@page "/albums"
 @using BenFryMusic.Components.IndividualComponents
+@using BenFryMusic.Entities
+@using BenFryMusic.Services
 @inject IDialogService DialogService
+@inject AlbumService AlbumService
 
 <MudText Typo="Typo.h3">Albums</MudText>
 <MudText Typo="Typo.body1">Sorry, this page is currently under construction. Come back soon!</MudText>
-<MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="@OpenDialogAsync">
+<MudButton Variant="Variant.Outlined"
+           Color="Color.Primary" 
+           OnClick="@OpenDialogAsync"
+           Disabled="@(_dbAlbums.Count == 0)">
     Recommend an Album
 </MudButton>
 
 @code {
+    private List<Album> _dbAlbums = [];
 
     private Task OpenDialogAsync()
     {
@@ -18,8 +25,17 @@
             FullWidth = true,
             CloseOnEscapeKey = true
         };
+        var parameters = new DialogParameters<RecommendDialog>
+        { 
+            { x => x.Albums, _dbAlbums }
+        };
         
-        return DialogService.ShowAsync<RecommendDialog>("Recommend an album", options);
+        return DialogService.ShowAsync<RecommendDialog>("Recommend an album", parameters, options);
     }
 
+    protected override async Task OnInitializedAsync()
+    {
+        await Task.Delay(1);
+        _dbAlbums = AlbumService.GetAllAlbums();
+    }
 }
