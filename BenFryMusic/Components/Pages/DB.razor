@@ -55,7 +55,12 @@ else
                     </MudSelect>
                 </EditTemplate>
             </PropertyColumn>
-            <PropertyColumn Property="x => x.DateListened" Title="Listened" Comparer="@(new CompareNull { ThisDataGrid = MyDataGrid })"/>
+            <PropertyColumn Property="x => x.DateListened" Title="Listened" Comparer="@(new CompareNull { ThisDataGrid = MyDataGrid })">
+                <EditTemplate>
+                    <MudDatePicker Date="@(context.Item.DateListened?.ToDateTime(TimeOnly.MinValue))" 
+                                   DateChanged="@((d) => { context.Item.DateListened = DateOnly.FromDateTime(d!.Value); ProcessGridChanges(context.Item); })"/>
+                </EditTemplate>
+            </PropertyColumn>
             <PropertyColumn Property="x => x.FavoriteSong" Filterable="false" Title="Top Song" Comparer="@(new CompareNull { ThisDataGrid = MyDataGrid })" CellStyle="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 0px;"/>
             <PropertyColumn Property="x => x.Ranking" Editable="false" Comparer="@(new CompareNull { ThisDataGrid = MyDataGrid })"/>
         </Columns>
