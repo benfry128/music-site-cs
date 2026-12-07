@@ -19,29 +19,20 @@
                                  Clearable="true"/>
             </MudItem>
             <MudItem xs="6">
-                <SpotifyAutocomplete Album="_spAlbum"
-                                     OnChange="@SpotifyOnChange"
-                                     Label="Search Spotify"/>
+                <SpotifyAutocomplete Album="_spAlbum" OnChange="@SpotifyOnChange" Label="Search Spotify"/>
             </MudItem>
             <MudItem xs="6">
-                <MudSelect @bind-Value="_rating"
-                    Variant="Variant.Outlined"
-                           Label="Rating">
+                <MudSelect @bind-Value="_rating" Variant="Variant.Outlined" Label="Rating">
                     <MudSelectItem Value="0">0</MudSelectItem>
                     <MudSelectItem Value="1">1</MudSelectItem>
                     <MudSelectItem Value="2">2</MudSelectItem>
                 </MudSelect>
             </MudItem>
             <MudItem xs="6">
-                <MudDatePicker @bind-Date="_dateReviewed"
-                               Variant="Variant.Outlined"
-                               Class="mt-2"
-                               Label="Date Listened"/>
+                <MudDatePicker @bind-Date="_dateReviewed" Variant="Variant.Outlined" Label="Date Listened"/>
             </MudItem>
             <MudItem xs="12">
-                <MudTextField @bind-Value="_topSong"
-                              Variant="Variant.Outlined"
-                              Label="Favorite Song"/>
+                <MudTextField @bind-Value="_topSong" Variant="Variant.Outlined" Label="Favorite Song"/>
             </MudItem>
         </MudGrid>
     </DialogContent>
@@ -49,7 +40,6 @@
         <MudButton OnClick="@Submit" 
                    Variant="Variant.Outlined" 
                    Color="Color.Primary"
-                   Label="Favorite Song"
                    Disabled="@((_dbAlbum == null && _spAlbum == null) || _dateReviewed == null)">
             Submit
         </MudButton>
