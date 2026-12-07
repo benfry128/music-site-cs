@@ -5,13 +5,36 @@
 
 <MudDialog>
     <DialogContent>
-        <MudAutocomplete @bind-Value="_dbAlbum"
-                         SearchFunc="SearchDb"
-        />
-        <SpotifyAutocomplete Album="_spAlbum"
-                             OnChange="@(() => { })"
-                             HelperText="@_helperText"
-        />
+        <MudGrid Spacing="3">
+            <MudItem xs="6">
+                <MudAutocomplete @bind-Value="_dbAlbum"
+                                 SearchFunc="SearchDb"
+                                 ToStringFunc="AlbumToString"
+                                 ResetValueOnEmptyText="true"
+                                 Variant="Variant.Outlined"
+                                 Dense="true"
+                                 Label="Search DB"
+                                 Strict="false"
+                                 Disabled="@(_spAlbum != null)"
+                                 Clearable="true"/>
+            </MudItem>
+            <MudItem xs="6">
+                <SpotifyAutocomplete Album="_spAlbum"
+                                     OnChange="@SpotifyOnChange"
+                                     Label="Search Spotify"/>
+            </MudItem>
+            <MudItem xs="6">
+                <MudSelect @bind-Value="_rating"
+                    Variant="Variant.Outlined"
+                           Label="Rating">
+                    <MudSelectItem Value="@(0)">0</MudSelectItem>
+                    <MudSelectItem Value="@(1)">1</MudSelectItem>
+                    <MudSelectItem Value="@(2)">2</MudSelectItem>
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="6">
+            </MudItem>
+        </MudGrid>
     </DialogContent>
     <DialogActions>
         <MudButton OnClick="@Submit" 
@@ -32,9 +55,7 @@
 
     private Album? _dbAlbum;
     private SimpleAlbum? _spAlbum;
-    private string _name = "";
-    private string _notes = "";
-    private string _helperText = "";
+    private int _rating;
 
     private void Submit()
     {
@@ -74,12 +95,23 @@
     
     private void Cancel() { MudDialog?.Close(DialogResult.Cancel()); }
     
-    private async Task<IEnumerable<Album>>SearchDb(string? searchString, CancellationToken token)
+    private static string? AlbumToString(Album? album)
     {
-        if (string.IsNullOrEmpty(searchString)) return [];
-        var searchTerms = searchString.ToLower().Split(' ');
-        return Albums.Where(a => searchTerms.All(s => 
-            a.Title.ToLower().Contains(s) 
-            || a.Artist.ToLower().Contains(s)));
+        return album == null ? null : $"{album.Title} - {album.Artist} - {album.DateReleased.Year}";
+    }
+
+    private void SpotifyOnChange(SimpleAlbum? album)
+    {
+        _spAlbum = album;
+        if (album != null) { _dbAlbum = null; }
+    }
+    
+    private Task<IEnumerable<Album>>SearchDb(string? searchString, CancellationToken token)
+    {
+        if (string.IsNullOrEmpty(searchString)) return Task.FromResult<IEnumerable<Album>>([]);
+        return Task.FromResult(Albums.Where(a => a.Rating == null && 
+                                 searchString.ToLower().Split(' ').All(s => 
+                                     a.Title.ToLower().Contains(s) 
+                                     || a.Artist.ToLower().Contains(s))));
     }
 }
