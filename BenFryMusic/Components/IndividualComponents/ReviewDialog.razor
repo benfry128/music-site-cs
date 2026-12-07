@@ -27,19 +27,28 @@
                 <MudSelect @bind-Value="_rating"
                     Variant="Variant.Outlined"
                            Label="Rating">
-                    <MudSelectItem Value="@(0)">0</MudSelectItem>
-                    <MudSelectItem Value="@(1)">1</MudSelectItem>
-                    <MudSelectItem Value="@(2)">2</MudSelectItem>
+                    <MudSelectItem Value="0">0</MudSelectItem>
+                    <MudSelectItem Value="1">1</MudSelectItem>
+                    <MudSelectItem Value="2">2</MudSelectItem>
                 </MudSelect>
             </MudItem>
             <MudItem xs="6">
+                <MudDatePicker @bind-Date="_dateReviewed"
+                               Variant="Variant.Outlined"
+                               Class="mt-2"/>
+            </MudItem>
+            <MudItem xs="12">
+                <MudTextField @bind-Value="_topSong"
+                              Variant="Variant.Outlined"/>
             </MudItem>
         </MudGrid>
     </DialogContent>
     <DialogActions>
         <MudButton OnClick="@Submit" 
                    Variant="Variant.Outlined" 
-                   Color="Color.Primary">
+                   Color="Color.Primary"
+                   Label="Favorite Song"
+                   Disabled="@((_dbAlbum == null && _spAlbum == null) || _dateReviewed == null)">
             Submit
         </MudButton>
         <MudButton OnClick="@Cancel" Color="Color.Primary">Cancel</MudButton>
@@ -56,41 +65,36 @@
     private Album? _dbAlbum;
     private SimpleAlbum? _spAlbum;
     private int _rating;
+    private DateTime? _dateReviewed;
+    private string _topSong = "";
 
     private void Submit()
     {
-        // int albumId;
-        // var dbAlbum = Albums.Find((a) => a.SpotifyId == _album.Id);
-        // if (dbAlbum == null)
-        // {
-        //     var album = new Album
-        //     {
-        //         Title = _album.Name,
-        //         Artist = _album.Artists[0].Name,
-        //         ImageUrl = _album.Images[0].Url,
-        //         DateReleased = DateOnly.Parse(_album.ReleaseDate + (_album.ReleaseDatePrecision != "day" ? "-01" : "") + (_album.ReleaseDatePrecision == "year" ? "-01" : "")),
-        //         Rating = null,
-        //         DateListened = null,
-        //         FavoriteSong = null,
-        //         Ranking = null,
-        //         SpotifyId = _album.Id,
-        //         QueuePosition = null,
-        //         Url = _album.ExternalUrls["spotify"]
-        //     };
-        //     albumId = AlbumService.AddAlbum(album);
-        // }
-        // else
-        // {
-        //     albumId = dbAlbum.Id;
-        // }
-        // var note = new AlbumNote
-        // {
-        //     AlbumId = albumId,
-        //     Notes = _notes,
-        //     Source = _name
-        // };
-        // AlbumService.AddAlbumNote(note);
-        // MudDialog?.Close(DialogResult.Ok(true));
+        if (_spAlbum != null)
+        {
+            var album = new Album
+            {
+                Title = _spAlbum.Name,
+                Artist = _spAlbum.Artists[0].Name,
+                ImageUrl = _spAlbum.Images[0].Url,
+                DateReleased = DateOnly.Parse(_spAlbum.ReleaseDate + (_spAlbum.ReleaseDatePrecision != "day" ? "-01" : "") + (_spAlbum.ReleaseDatePrecision == "year" ? "-01" : "")),
+                Rating = _rating,
+                DateListened = DateOnly.FromDateTime(_dateReviewed!.Value),
+                FavoriteSong = _topSong,
+                Ranking = null,
+                SpotifyId = _spAlbum.Id,
+                QueuePosition = null,
+                Url = _spAlbum.ExternalUrls["spotify"]
+            }; 
+            AlbumService.AddAlbum(album);
+        }
+        else
+        {
+            _dbAlbum!.Rating = _rating;
+            _dbAlbum!.FavoriteSong = _topSong;
+            _dbAlbum!.DateListened = DateOnly.FromDateTime(_dateReviewed!.Value);
+            AlbumService.UpdateAlbum(_dbAlbum!);
+        }
     }
     
     private void Cancel() { MudDialog?.Close(DialogResult.Cancel()); }
