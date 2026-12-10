@@ -9,23 +9,44 @@
 <MudText Typo="Typo.h3">Albums Database</MudText>
 
 @if (_albums.Count == 0 || WindowData == null) { <MudProgressCircular Indeterminate="true"/> }
-else if (WindowData.Width < 10000)
+else if (WindowData.Width < 1200)
 {
     <MudTextField Value="_searchString"
                   Label="Search for an album or artist"
-                  ValueChanged="@(s => { _searchString = s!; })"
+                  ValueChanged="@MobileSearchChanged"
                   Immediate="true"
                   T="string"/>
     @if (!string.IsNullOrWhiteSpace(_searchString))
     {
         <MudExpansionPanels Style="width: 90%">
-            @foreach (var album in _albums.Where(a => MobileFilter(a)).OrderBy(a => a.Title).Take(10))
+            @foreach (var album in _albums.Where(a => MobileFilter(a)).OrderBy(a => a.Title).Take(_mobileDisplayNumber))
             {
                 <MudExpansionPanel Text="@($"{album.Title} - {album.Artist}")">
-                    JIT
+                    <MudStack Row="true"
+                              Spacing="2">
+                        <MudImage Src="@album.ImageUrl"
+                                  Style="width: 35vw; height: 35vw; border-radius: 4px"/>
+                        <MudStack>
+                            <MudText>Released: <strong>@album.DateReleased.Year</strong></MudText>
+                            @if (album.DateListened == null) { <MudText>I haven't listened to this one yet</MudText> }
+                            else
+                            {
+                                <MudText>I listened in: <strong>@album.DateListened?.Year</strong></MudText>
+                                <MudText>Rating: <strong>@album.Rating</strong></MudText>
+                                <MudText>Favorite song: <strong>@(string.IsNullOrWhiteSpace(album.FavoriteSong) ? "N/A" : album.FavoriteSong)</strong></MudText>
+                            }
+                        </MudStack>
+                    </MudStack>
                 </MudExpansionPanel>
             }
         </MudExpansionPanels>
+        @if (_albums.Where(a => MobileFilter(a)).ToList().Count > _mobileDisplayNumber)
+        {
+            <MudButton Variant="Variant.Outlined"
+                       OnClick="@(() => _mobileDisplayNumber += 10 )">
+                Display More Albums
+            </MudButton>
+        }
     }
 }
 else
@@ -129,6 +150,12 @@ else
     private string _password = "";
 
     private int _mobileDisplayNumber = 10;
+
+    private void MobileSearchChanged(string? searchString)
+    {
+        _searchString = searchString!;
+        _mobileDisplayNumber = 10;
+    }
     
     private Func<Album, bool> MobileFilter => x =>
         _searchString.ToLower().Split(" ").All(w => x.Title.ToLower().Contains(w)
