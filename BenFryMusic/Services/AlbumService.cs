@@ -32,6 +32,17 @@ public class AlbumService
         }
     }
     
+    public List<AlbumNote> GetUnReviewedAlbumNotes()
+    {
+        using (var context = _dbContextFactory.CreateDbContext())
+        {
+            var albumNotes = context.AlbumNotes
+                .Where(a => a.Album.DateListened == null)
+                .Include(n => n.Album).ToList();
+            return albumNotes;
+        }
+    }
+    
     public int AddAlbumNote(AlbumNote note)
     {
         using (var context = _dbContextFactory.CreateDbContext())
