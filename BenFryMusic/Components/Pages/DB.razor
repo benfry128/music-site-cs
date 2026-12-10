@@ -72,13 +72,28 @@ else
                    OnClick="@OpenDialogAsync">
             Review an Album
         </MudButton>
+        @if (_albumNotes.Count == 0) { <MudProgressCircular Indeterminate="true"/> }
+        else 
+        {
+            <MudDataGrid Items="@_albumNotes" 
+                         Style="width:1200px">
+                <Columns>
+                    <PropertyColumn Property="x => x.Id"></PropertyColumn>
+                    <PropertyColumn Property="x => x.Album.Title"></PropertyColumn>
+                    <PropertyColumn Property="x => x.Album.Artist"></PropertyColumn>
+                    <PropertyColumn Property="x => x.Source"></PropertyColumn>
+                    <PropertyColumn Property="x => x.Notes"></PropertyColumn>
+                </Columns>
+            </MudDataGrid>
+        }
     }
     else
     {
         <MudTextField @bind-Value="_password"
                       Label="Admin Password"
                       Variant="Variant.Outlined"
-                      InputType="InputType.Password"/>
+                      InputType="InputType.Password"
+                      OnBlur="@OnPasswordUpdate"/>
     }
 }
 
@@ -86,6 +101,7 @@ else
     private MudDataGrid<Album> MyDataGrid;
 
     private List<Album> _albums = [];
+    private List<AlbumNote> _albumNotes = [];
     private string _searchString = "";
     private string _password = "";
 
@@ -152,5 +168,13 @@ else
         Console.WriteLine(album.Rating);
         AlbumService.UpdateAlbum(album);
         return Task.FromResult(DataGridEditFormAction.Close);
+    }
+
+    private void OnPasswordUpdate()
+    {
+        if (_password == Environment.GetEnvironmentVariable("ADMIN_PW")) 
+        {
+            _albumNotes = AlbumService.GetUnReviewedAlbumNotes();
+        }
     }
 }
