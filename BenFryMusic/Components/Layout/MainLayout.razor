@@ -1,4 +1,6 @@
-﻿@inherits LayoutComponentBase
+﻿@using BenFryMusic.Models
+@inherits LayoutComponentBase
+@inject IJSRuntime JS
 
 <PageTitle>BenFryMusic Reviews</PageTitle>
 <MudThemeProvider IsDarkMode="true" Theme="_darkTheme" />
@@ -18,14 +20,30 @@
     
     <MudMainContent>
         <MudStack
-            AlignItems="AlignItems.Center"
-        >
-            @Body
+            AlignItems="AlignItems.Center">
+            <CascadingValue Value="@_windowData">
+                @Body
+            </CascadingValue>
         </MudStack>
     </MudMainContent>
 </MudLayout>
 
 @code{
+    private WindowData? _windowData;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _windowData = new WindowData
+            {
+                Height = await JS.InvokeAsync<int>("getHeight", ""),
+                Width = await JS.InvokeAsync<int>("getWidth", "")
+            };
+            StateHasChanged();
+        }
+    }
+    
     readonly MudTheme _darkTheme = new()
     {
         PaletteDark = new PaletteDark

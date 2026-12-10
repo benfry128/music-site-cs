@@ -17,6 +17,10 @@
 <Routes @rendermode="InteractiveServer"/>
 <script src="@Assets["_framework/blazor.web.js"]"></script>
 <script src="@Assets["_content/MudBlazor/MudBlazor.min.js"]"></script>
+<script>
+    window.getWidth = () => { return window.innerWidth };
+    window.getHeight = () => { return window.innerHeight };
+</script>
 </body>
 
 </html>
