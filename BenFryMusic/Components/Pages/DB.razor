@@ -1,16 +1,36 @@
 ﻿@page "/db"
 @using BenFryMusic.Components.IndividualComponents
 @using BenFryMusic.Entities
+@using BenFryMusic.Models
 @using BenFryMusic.Services
 @inject AlbumService AlbumService
 @inject IDialogService DialogService
 
 <MudText Typo="Typo.h3">Albums Database</MudText>
-<MudText Typo="Typo.body1">This is the full database of albums I've reviewed or may review in the future. Take a look! </MudText>
 
-@if (_albums.Count == 0) { <MudProgressCircular Indeterminate="true"/> }
+@if (_albums.Count == 0 || WindowData == null) { <MudProgressCircular Indeterminate="true"/> }
+else if (WindowData.Width < 10000)
+{
+    <MudTextField Value="_searchString"
+                  Label="Search for an album or artist"
+                  ValueChanged="@(s => { _searchString = s!; })"
+                  Immediate="true"
+                  T="string"/>
+    @if (!string.IsNullOrWhiteSpace(_searchString))
+    {
+        <MudExpansionPanels Style="width: 90%">
+            @foreach (var album in _albums.Where(a => MobileFilter(a)).OrderBy(a => a.Title).Take(10))
+            {
+                <MudExpansionPanel Text="@($"{album.Title} - {album.Artist}")">
+                    JIT
+                </MudExpansionPanel>
+            }
+        </MudExpansionPanels>
+    }
+}
 else
 {
+    <MudText Typo="Typo.body1">This is the full database of albums I've reviewed or may review in the future. Take a look! </MudText>
     <MudDataGrid
         @ref="MyDataGrid"
         Items="@_albums"
@@ -19,7 +39,7 @@ else
         Filterable="true"
         FilterMode="DataGridFilterMode.Simple"
         ShowColumnOptions="false"
-        QuickFilter="@QuickFilter"
+        QuickFilter="@FullFilter"
         ReadOnly="@(_password != Environment.GetEnvironmentVariable("ADMIN_PW"))"
         EditMode="DataGridEditMode.Cell"
         CommittedItemChanged="@ProcessGridChanges"
@@ -98,6 +118,9 @@ else
 }
 
 @code {
+    [CascadingParameter]
+    public WindowData? WindowData { get; set; }
+
     private MudDataGrid<Album> MyDataGrid;
 
     private List<Album> _albums = [];
@@ -105,7 +128,13 @@ else
     private string _searchString = "";
     private string _password = "";
 
-    private Func<Album, bool> QuickFilter => x =>
+    private int _mobileDisplayNumber = 10;
+    
+    private Func<Album, bool> MobileFilter => x =>
+        _searchString.ToLower().Split(" ").All(w => x.Title.ToLower().Contains(w)
+                                                    || x.Artist.ToLower().Contains(w));
+
+    private Func<Album, bool> FullFilter => x =>
         string.IsNullOrWhiteSpace(_searchString) ||
         _searchString.ToLower().Split(" ").All(w => x.Title.ToLower().Contains(w)
                                                     || x.Artist.ToLower().Contains(w)
